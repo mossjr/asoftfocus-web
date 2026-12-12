@@ -1059,6 +1059,17 @@
       resize: vertical;
     }
 
+    .booking-form .optional {
+      font-weight: 400;
+      text-transform: none;
+      letter-spacing: 0;
+      color: #777777;
+    }
+
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
     footer {
       text-align: center;
       padding: 44px 6%;
@@ -1824,43 +1835,45 @@
           </div>
         </div>
 
-        <form class="booking-form" id="bookingForm" action="https://formsubmit.co/bookings@asoftfocus.com" method="POST">
-          <input type="hidden" name="_subject" id="formSubject" value="New Booking Enquiry — A Soft Focus Website" />
-          <input type="hidden" name="_template" value="table" />
-          <input type="hidden" name="_captcha" value="false" />
-          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+        <form class="booking-form" id="bookingForm" action="mailto:bookings@asoftfocus.com" method="POST" enctype="text/plain" novalidate>
+          <noscript><p style="font-size:0.85rem; color:#a11d1d; margin:0;">This form needs JavaScript. Please email <a href="mailto:bookings@asoftfocus.com">bookings@asoftfocus.com</a> instead.</p></noscript>
+          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="form-row">
             <div>
               <label for="bookingName">Your Name / Venue</label>
-              <input type="text" id="bookingName" name="Name_or_Venue" placeholder="e.g. Sarah / The Boat Club" required />
+              <input type="text" id="bookingName" name="Name_or_Venue" placeholder="e.g. Sarah / The Boat Club" autocomplete="name" maxlength="120" required />
             </div>
             <div>
-              <label for="bookingContact">Email or Phone</label>
-              <input type="text" id="bookingContact" name="Contact_Details" placeholder="you@example.com / 0400..." required />
+              <label for="bookingEmail">Email</label>
+              <input type="email" id="bookingEmail" name="email" placeholder="you@example.com" autocomplete="email" inputmode="email" maxlength="160" required />
             </div>
           </div>
           <div class="form-row">
             <div>
-              <label for="bookingPackage">Preferred Package & Rate</label>
-              <select id="bookingPackage" name="Preferred_Package">
-                <option value="Venue Booking — $150/hr (Full Duo / Intimate / Solo Piano)">Venue Booking — $150/hr (Full Duo / Intimate / Solo Piano)</option>
-                <option value="Private Event / Function — $200/hr (Includes 2-Hr Off-Grid Option)">Private Event / Function — $200/hr (Includes 2-Hr Off-Grid Option)</option>
-                <option value="Wedding — from $1,000 (Ceremony / Reception)">Wedding — from $1,000 (Ceremony / Reception)</option>
-                <option value="Off-Grid Battery Ceremony / Outdoor Set (Up to 2 Hrs)">Off-Grid Battery Ceremony / Outdoor Set (Up to 2 Hrs)</option>
-                <option value="Solo Piano by Kyle (Dinner / Cocktail Ambience)">Solo Piano by Kyle (Dinner / Cocktail Ambience)</option>
-              </select>
+              <label for="bookingPhone">Phone <span class="optional">(optional)</span></label>
+              <input type="tel" id="bookingPhone" name="Phone" placeholder="0400 000 000" autocomplete="tel" maxlength="40" />
             </div>
             <div>
               <label for="bookingDate">Event Date & Location</label>
-              <input type="text" id="bookingDate" name="Event_Date_and_Location" placeholder="e.g. Sat 14 Nov • Hervey Bay" required />
+              <input type="text" id="bookingDate" name="Event_Date_and_Location" placeholder="e.g. Sat 14 Nov • Hervey Bay" maxlength="200" required />
             </div>
           </div>
           <div>
-            <label for="bookingNotes">Tell Us About Your Gig or Event</label>
-            <textarea id="bookingNotes" name="Event_Details" placeholder="Set times, vibe, special song requests, or questions..."></textarea>
+            <label for="bookingPackage">Preferred Package & Rate</label>
+            <select id="bookingPackage" name="Preferred_Package">
+              <option value="Venue Booking — $150/hr (Full Duo / Intimate / Solo Piano)">Venue Booking — $150/hr (Full Duo / Intimate / Solo Piano)</option>
+              <option value="Private Event / Function — $200/hr (Includes 2-Hr Off-Grid Option)">Private Event / Function — $200/hr (Includes 2-Hr Off-Grid Option)</option>
+              <option value="Wedding — from $1,000 (Ceremony / Reception)">Wedding — from $1,000 (Ceremony / Reception)</option>
+              <option value="Off-Grid Battery Ceremony / Outdoor Set (Up to 2 Hrs)">Off-Grid Battery Ceremony / Outdoor Set (Up to 2 Hrs)</option>
+              <option value="Solo Piano by Kyle (Dinner / Cocktail Ambience)">Solo Piano by Kyle (Dinner / Cocktail Ambience)</option>
+            </select>
           </div>
-          <button type="submit" id="bookingSubmitBtn" class="btn-gold" style="justify-content:center; padding:14px;">Send to bookings@asoftfocus.com ✦</button>
-          <p id="bookingStatus" style="font-size:0.82rem; text-align:center; color:#444; margin-top:4px;">Sends directly to <strong>bookings@asoftfocus.com</strong> — we typically reply within 24 hours.</p>
+          <div>
+            <label for="bookingNotes">Tell Us About Your Gig or Event</label>
+            <textarea id="bookingNotes" name="Event_Details" placeholder="Set times, vibe, special song requests, or questions..." maxlength="3000"></textarea>
+          </div>
+          <button type="submit" id="bookingSubmitBtn" class="btn-gold" style="justify-content:center; padding:14px;">Send Enquiry ✦</button>
+          <p id="bookingStatus" role="status" aria-live="polite" style="font-size:0.82rem; text-align:center; color:#444; margin-top:4px;">Goes straight to Kyle &amp; Sammy. You'll get an email confirming we've received it, and we usually reply within a day.</p>
         </form>
       </div>
     </div>
@@ -1870,67 +1883,97 @@
     (function() {
       const form = document.getElementById('bookingForm');
       if (!form) return;
+      const btn = document.getElementById('bookingSubmitBtn');
+      const status = document.getElementById('bookingStatus');
+      const originalBtnText = btn.textContent;
+      const $ = (id) => document.getElementById(id).value.trim();
+      // FormSubmit random-string endpoint (keeps the real address out of the page).
+      const ENDPOINT = ['https://formsubmit.co/ajax/', 'f28006de2e48f51b', 'd81abb1cfa0360d3'].join('');
+      const loadedAt = Date.now();
+      const URL_RE = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|info|biz|io|co|xyz|online|site|shop|ru|cn)\b)/i;
+      // Sent by FormSubmit to the enquirer. Plain text, short lines for phones.
+      const AUTORESPONSE = [
+        'Hi there,', '',
+        'Thanks for getting in touch with A Soft Focus.',
+        "We've received your enquiry and will reply soon,",
+        'usually within a day.', '',
+        "If it's urgent, email us at bookings@asoftfocus.com", '',
+        'Kyle & Sammy, A Soft Focus'
+      ].join('\n');
+
+      function say(html) { status.innerHTML = html; }
+      function done() {
+        btn.textContent = 'Enquiry Sent ✓';
+        say('<strong style="color:#1b6e2b;">Thank you! Your enquiry is on its way to Kyle &amp; Sammy.</strong><br>Check your inbox for a confirmation email. We usually reply within a day.');
+        form.reset();
+      }
+      function openMailto(f) {
+        const subject = `Booking Enquiry: ${f.Name_or_Venue} (${f.Event_Date_and_Location || 'Date TBC'}) — A Soft Focus`;
+        const body = [
+          'Hi Kyle & Sammy-Jay (A Soft Focus),', '',
+          `Name / Venue: ${f.Name_or_Venue}`,
+          `Email: ${f.email}`,
+          `Phone: ${f.Phone || '(not given)'}`,
+          `Preferred Package: ${f.Preferred_Package}`,
+          `Event Date & Location: ${f.Event_Date_and_Location}`, '',
+          'Event Details / Notes:', f.Event_Details || '(None provided)'
+        ].join('\n');
+        window.location.href = `mailto:bookings@asoftfocus.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      }
+
       form.addEventListener('submit', async function(e) {
         e.preventDefault();
-        const btn = document.getElementById('bookingSubmitBtn');
-        const status = document.getElementById('bookingStatus');
-        const name = document.getElementById('bookingName').value.trim();
-        const contact = document.getElementById('bookingContact').value.trim();
-        const pkg = document.getElementById('bookingPackage').value;
-        const dateLoc = document.getElementById('bookingDate').value.trim();
-        const notes = document.getElementById('bookingNotes').value.trim();
+        if (!form.checkValidity()) { form.reportValidity(); return; }
+        const f = {
+          Name_or_Venue: $('bookingName'),
+          email: $('bookingEmail'),
+          Phone: $('bookingPhone'),
+          Preferred_Package: document.getElementById('bookingPackage').value,
+          Event_Date_and_Location: $('bookingDate'),
+          Event_Details: $('bookingNotes')
+        };
+        // Bots: hidden field filled, or submitted under 3 seconds after the page loaded.
+        // Show the normal thank-you but send nothing, so they learn nothing.
+        if (form.elements['_honey'].value || Date.now() - loadedAt < 3000) { done(); return; }
+        // Links in free text: almost always spam, but a real person can fix it.
+        if ([f.Name_or_Venue, f.Phone, f.Event_Date_and_Location, f.Event_Details].some((v) => URL_RE.test(v))) {
+          say('<strong style="color:#a11d1d;">Please remove any web links from your message, then send it again.</strong>');
+          return;
+        }
 
-        const subject = `Booking Enquiry: ${name} (${dateLoc || 'Date TBC'}) — A Soft Focus`;
-        document.getElementById('formSubject').value = subject;
-
-        const originalBtnText = btn.textContent;
-        btn.textContent = 'Sending Enquiry...';
+        btn.textContent = 'Sending…';
         btn.disabled = true;
-
+        say('Sending your enquiry…');
         try {
-          const response = await fetch('https://formsubmit.co/ajax/bookings@asoftfocus.com', {
+          const response = await fetch(ENDPOINT, {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json'
-            },
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
             body: JSON.stringify({
-              _subject: subject,
-              Name_or_Venue: name,
-              Contact_Details: contact,
-              Preferred_Package: pkg,
-              Event_Date_and_Location: dateLoc,
-              Event_Details: notes
+              _subject: `Booking Enquiry: ${f.Name_or_Venue} (${f.Event_Date_and_Location}) — A Soft Focus [Website]`,
+              _template: 'table',
+              _captcha: 'false',
+              _autoresponse: AUTORESPONSE,
+              Name_or_Venue: f.Name_or_Venue,
+              email: f.email,
+              Phone: f.Phone || '(not given)',
+              Preferred_Package: f.Preferred_Package,
+              Event_Date_and_Location: f.Event_Date_and_Location,
+              Event_Details: f.Event_Details || '(none)'
             })
           });
-          const data = await response.json();
-          if (response.ok && (data.success === 'true' || data.success === true)) {
-            btn.textContent = 'Enquiry Sent to bookings@asoftfocus.com ✓';
-            status.innerHTML = '<strong style="color:#1b6e2b;">Thank you! Your enquiry has been sent to bookings@asoftfocus.com.</strong>';
-            form.reset();
+          const data = await response.json().catch(() => ({}));
+          if (response.ok && (data.success === true || data.success === 'true')) {
+            btn.disabled = false;
+            done();
             return;
           }
-          throw new Error('Fallback to mailto');
+          throw new Error('send failed');
         } catch (err) {
-          const bodyLines = [
-            `Hi Kyle & Sammy-Jay (A Soft Focus),`,
-            ``,
-            `Name / Venue: ${name}`,
-            `Contact Details: ${contact}`,
-            `Preferred Package: ${pkg}`,
-            `Event Date & Location: ${dateLoc}`,
-            ``,
-            `Event Details / Notes:`,
-            notes || '(None provided)'
-          ];
-          const mailtoUrl = `mailto:bookings@asoftfocus.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
-          window.location.href = mailtoUrl;
-          btn.textContent = 'Opened in Your Email App ✦';
-          status.innerHTML = 'Your email client has opened addressed to <strong>bookings@asoftfocus.com</strong> — just hit Send!';
-          setTimeout(() => {
-            btn.textContent = originalBtnText;
-            btn.disabled = false;
-          }, 4000);
+          // Service or network problem: hand over to the visitor's email app instead.
+          openMailto(f);
+          btn.textContent = originalBtnText;
+          btn.disabled = false;
+          say('<strong style="color:#a11d1d;">Sorry, the form couldn\'t send just now.</strong><br>We\'ve opened your email app with your enquiry filled in. Just press Send. Or email <a href="mailto:bookings@asoftfocus.com">bookings@asoftfocus.com</a>.');
         }
       });
     })();
