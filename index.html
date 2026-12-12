@@ -1873,7 +1873,7 @@
             <textarea id="bookingNotes" name="Event_Details" placeholder="Set times, vibe, special song requests, or questions..." maxlength="3000"></textarea>
           </div>
           <button type="submit" id="bookingSubmitBtn" class="btn-gold" style="justify-content:center; padding:14px;">Send Enquiry ✦</button>
-          <p id="bookingStatus" role="status" aria-live="polite" style="font-size:0.82rem; text-align:center; color:#444; margin-top:4px;">Goes straight to Kyle &amp; Sammy. You'll get an email confirming we've received it, and we usually reply within a day.</p>
+          <p id="bookingStatus" role="status" aria-live="polite" style="font-size:0.82rem; text-align:center; color:#444; margin-top:4px;">Goes straight to Kyle &amp; Sammy. We usually reply within a day.</p>
         </form>
       </div>
     </div>
@@ -1891,20 +1891,11 @@
       const ENDPOINT = ['https://formsubmit.co/ajax/', 'f28006de2e48f51b', 'd81abb1cfa0360d3'].join('');
       const loadedAt = Date.now();
       const URL_RE = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|info|biz|io|co|xyz|online|site|shop|ru|cn)\b)/i;
-      // Sent by FormSubmit to the enquirer. Plain text, short lines for phones.
-      const AUTORESPONSE = [
-        'Hi there,', '',
-        'Thanks for getting in touch with A Soft Focus.',
-        "We've received your enquiry and will reply soon,",
-        'usually within a day.', '',
-        "If it's urgent, email us at bookings@asoftfocus.com", '',
-        'Kyle & Sammy, A Soft Focus'
-      ].join('\n');
 
       function say(html) { status.innerHTML = html; }
       function done() {
         btn.textContent = 'Enquiry Sent ✓';
-        say('<strong style="color:#1b6e2b;">Thank you! Your enquiry is on its way to Kyle &amp; Sammy.</strong><br>Check your inbox for a confirmation email. We usually reply within a day.');
+        say('<strong style="color:#1b6e2b;">Thank you! We\'ve got your enquiry and will reply soon, usually within a day.</strong><br>For anything urgent, email <a href="mailto:bookings@asoftfocus.com">bookings@asoftfocus.com</a>.');
         form.reset();
       }
       function openMailto(f) {
@@ -1952,7 +1943,6 @@
               _subject: `Booking Enquiry: ${f.Name_or_Venue} (${f.Event_Date_and_Location}) — A Soft Focus [Website]`,
               _template: 'table',
               _captcha: 'false',
-              _autoresponse: AUTORESPONSE,
               Name_or_Venue: f.Name_or_Venue,
               email: f.email,
               Phone: f.Phone || '(not given)',
