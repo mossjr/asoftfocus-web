@@ -26,5 +26,6 @@ fi
 git add -A -- "${GENERATED[@]}"
 git commit -q -m "Sync venue photos and gig fallback ($(date '+%Y-%m-%d %H:%M'))"
 git push -q origin main
-wrangler pages deploy . --project-name=asoftfocus --branch=main --commit-dirty=true
+# Use wrangler's own login for THIS project: the CLOUDFLARE_API_TOKEN in Hermes profiles belongs to other work and lacks Pages access here.
+env -u CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID=42d068878242643658ed97d3c6d47fc3 wrangler pages deploy . --project-name=asoftfocus --branch=main --commit-dirty=true
 echo "Deployed commit $(git rev-parse --short HEAD)"
